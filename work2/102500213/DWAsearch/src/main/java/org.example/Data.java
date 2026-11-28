@@ -21,7 +21,6 @@ public class Data {
         for(Player p:players){
             str.append(p.getContent());
         }
-        str.append("\n");
         return str.toString();
     }
     public String getFinalsContent(int i){
