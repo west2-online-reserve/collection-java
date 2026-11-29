@@ -1,0 +1,28 @@
+{
+  "Id": "450a9e84-5db0-40c4-a45c-4c3bb2392f48",
+  "DisciplineName": "Men's 10m Platform",
+  "Heats": [
+    {
+      "PhaseName": "Semifinals",
+      "Results": [
+        {"Rank": 1, "NAT": "CHN", "FullName": "BAI Yuming", "TotalPoints": "534.50",
+         "Dives": [{"DiveOrder": 1, "DivePoints": "88.00"}]}
+      ]
+    },
+    {
+      "PhaseName": "Finals",
+      "Results": [
+        {"Rank": 1, "NAT": "CHN", "FullName": "BAI Yuming", "TotalPoints": "168.00",
+         "Dives": [
+           {"DiveOrder": 2, "DivePoints": "86.40"},
+           {"DiveOrder": 1, "DivePoints": "81.60"}
+         ]},
+        {"Rank": 2, "NAT": "MEX", "FullName": "WILLARS VALDEZ Randal", "TotalPoints": "162.25",
+         "Dives": [
+           {"DiveOrder": 1, "DivePoints": "85.75"},
+           {"DiveOrder": 2, "DivePoints": "76.50"}
+         ]}
+      ]
+    }
+  ]
+}

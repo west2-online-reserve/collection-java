@@ -1,0 +1,22 @@
+{
+  "Id": "f86bd80d-a342-40f7-a521-90a50ad9d5c5",
+  "DisciplineName": "Men's 10m Synchronised",
+  "Heats": [
+    {
+      "PhaseName": "Finals",
+      "Results": [
+        {
+          "Rank": 1, "NAT": "CHN", "FullName": "ZHAO Renjie / YANG Zhihao", "TotalPoints": "106.80",
+          "Competitors": [
+            {"FirstName": "Renjie", "LastName": "ZHAO", "FullName": "ZHAO Renjie", "NAT": "CHN"},
+            {"FirstName": "Zhihao", "LastName": "YANG", "FullName": "YANG Zhihao", "NAT": "CHN"}
+          ],
+          "Dives": [
+            {"DiveOrder": 1, "DivePoints": "57.00"},
+            {"DiveOrder": 2, "DivePoints": "49.80"}
+          ]
+        }
+      ]
+    }
+  ]
+}
