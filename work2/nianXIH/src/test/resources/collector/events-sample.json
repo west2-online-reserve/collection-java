@@ -1,0 +1,22 @@
+{
+  "Id": "aa39056c-9688-4df0-96e1-24c2262ba046",
+  "Name": "World Aquatics Diving World Cup 2026 - Super Final",
+  "From": "2026-05-01T00:00:00",
+  "To": "2026-05-03T23:59:59",
+  "Sports": [
+    {
+      "Name": "Diving",
+      "DisciplineList": [
+        {"Id": "f86bd80d-a342-40f7-a521-90a50ad9d5c5", "Name": "10m", "Code": "203", "Gender": "Men", "DisciplineName": "Men's 10m Synchronised"},
+        {"Id": "2b08da89-8232-4ffc-8df3-95865ba41b82", "Name": "3m", "Code": "002", "Gender": "Women", "DisciplineName": "Women's 3m Springboard"},
+        {"Id": "f981457d-1f4a-4cc4-a53e-00f569878860", "Name": "3m & 10m", "Code": "400", "Gender": "Mixed", "DisciplineName": "Mixed 3m & 10m Team"},
+        {"Id": "450a9e84-5db0-40c4-a45c-4c3bb2392f48", "Name": "10m", "Code": "003", "Gender": "Men", "DisciplineName": "Men's 10m Platform"},
+        {"Id": "61b483ec-4022-4555-9960-fba9cd1d702d", "Name": "3m", "Code": "202", "Gender": "Women", "DisciplineName": "Women's 3m Synchronised"},
+        {"Id": "4c18d241-ad14-436a-bd38-25dfb47f1cb7", "Name": "3m", "Code": "002", "Gender": "Men", "DisciplineName": "Men's 3m Springboard"},
+        {"Id": "c3cca7c9-5ef7-4a69-a173-82fe75ffcc4b", "Name": "10m", "Code": "203", "Gender": "Women", "DisciplineName": "Women's 10m Synchronised"},
+        {"Id": "08d17e1c-94c2-4c56-bf2b-603eeba24f8c", "Name": "3m", "Code": "202", "Gender": "Men", "DisciplineName": "Men's 3m Synchronised"},
+        {"Id": "581a26af-8e97-427c-9adb-5fdd8f4fc9c1", "Name": "10m", "Code": "003", "Gender": "Women", "DisciplineName": "Women's 10m Platform"}
+      ]
+    }
+  ]
+}

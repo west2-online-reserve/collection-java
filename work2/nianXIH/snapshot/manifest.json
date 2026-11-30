@@ -1,0 +1,15 @@
+{
+  "schemaVersion" : 1,
+  "retrievedAt" : "2026-11-29T11:28:42Z",
+  "source" : {
+    "provider" : "World Aquatics",
+    "competitionEndpoint" : "https://api.worldaquatics.com/fina/competitions/5019/events",
+    "athletesEndpoint" : "https://api.worldaquatics.com/fina/competitions/5019/athletes",
+    "eventEndpointTemplate" : "https://api.worldaquatics.com/fina/events/{eventId}"
+  },
+  "files" : {
+    "data.json" : {
+      "sha256" : "9e2188412be112ad7489eba8bd838e2f556d45d51da1b2c9c0d8da8e2cf9caf5"
+    }
+  }
+}

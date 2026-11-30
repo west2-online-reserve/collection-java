@@ -1,0 +1,17 @@
+[
+  {
+    "CountryName": "United States of America",
+    "CountryCode": "USA",
+    "Participations": [
+      {"Gender": 1, "PreferredLastName": "VERZYL", "PreferredFirstName": "Sophia", "DOB": "2003-02-18T00:00:00", "NAT": "United States of America"}
+    ]
+  },
+  {
+    "CountryName": "Australia",
+    "CountryCode": "AUS",
+    "Participations": [
+      {"Gender": 0, "PreferredLastName": "ROUSSEAU", "PreferredFirstName": "Cassiel", "DOB": "2001-02-04T00:00:00", "NAT": "Australia"},
+      {"Gender": 1, "PreferredLastName": "COLE", "PreferredFirstName": "Ellie", "DOB": "2006-09-16T00:00:00", "NAT": "Australia"}
+    ]
+  }
+]
