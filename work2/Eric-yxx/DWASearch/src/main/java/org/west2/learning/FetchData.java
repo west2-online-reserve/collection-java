@@ -35,6 +35,8 @@ import java.util.regex.Pattern;
 /** Builds the offline snapshot from OMEGA results and the entry list. */
 public final class FetchData {
     private static final int EXPECTED_PLAYER_COUNT = 89;
+    private static final int DOWNLOAD_ATTEMPTS = 2;
+    private static final Duration RETRY_DELAY = Duration.ofSeconds(2);
     public static final String SOURCE =
             "https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFFC0.xml";
     public static final String ENTRY_SOURCE =
@@ -77,7 +79,7 @@ public final class FetchData {
                 + data.players().size() + " 人，决赛 " + data.events().size() + " 项。");
     }
 
-    private static byte[] download(String url) throws IOException, InterruptedException {
+    static byte[] download(String url) throws IOException, InterruptedException {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
                 .version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NORMAL).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
@@ -85,21 +87,30 @@ public final class FetchData {
                 .header("User-Agent", "DWASearch-learning/1.0")
                 .header("Accept", "application/xml, text/xml, application/pdf")
                 .GET().build();
-        IOException last = null;
-        for (int attempt = 1; attempt <= 2; attempt++) {
-            try {
-                HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
-                if (response.statusCode() == 200) return response.body();
-                if (response.statusCode() == 403 || response.statusCode() == 429) {
-                    throw new IOException("官网返回 HTTP " + response.statusCode() + "；请停止请求并检查访问限制");
-                }
-                last = new IOException("官网返回 HTTP " + response.statusCode());
-            } catch (IOException exception) {
-                last = exception;
+        IOException lastFailure = null;
+        for (int attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt++) {
+            if (attempt > 1) {
+                Thread.sleep(RETRY_DELAY.toMillis());
             }
-            if (attempt == 1) Thread.sleep(2000);
+
+            HttpResponse<byte[]> response;
+            try {
+                response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            } catch (IOException exception) {
+                lastFailure = exception;
+                continue;
+            }
+
+            int status = response.statusCode();
+            if (status == 200) {
+                return response.body();
+            }
+            if (status == 403 || status == 429) {
+                throw new IOException("官网返回 HTTP " + status + "，请检查访问限制");
+            }
+            lastFailure = new IOException("官网返回 HTTP " + status);
         }
-        throw last;
+        throw lastFailure;
     }
 
     public static ContestData parse(byte[] xml, byte[] pdf, String capturedAt) throws IOException {
