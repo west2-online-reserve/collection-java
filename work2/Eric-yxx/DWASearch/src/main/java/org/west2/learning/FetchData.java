@@ -8,7 +8,6 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
@@ -22,9 +21,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,14 +32,16 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Fetches OMEGA's public result feed and reduces it to the assignment's JSON snapshot. */
+/** Builds the offline snapshot from OMEGA results and the entry list. */
 public final class FetchData {
+    private static final int EXPECTED_PLAYER_COUNT = 89;
     public static final String SOURCE =
             "https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFFC0.xml";
     public static final String ENTRY_SOURCE =
             "https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFF02.pdf";
     private static final Pattern ENTRY_LINE = Pattern.compile(
-            "^([A-Z]{3})(.+?) +\\d{1,2} [A-Z]{3} 20\\d{2} .+([FM])$");
+            "^(?<country>[A-Z]{3})(?<name>.+?) +\\d{1,2} [A-Z]{3} "
+                    + "(?:19|20)\\d{2} .+(?<gender>[FM])$");
     private static final Map<String, String> EVENT_CODES = Map.of(
             "F3OF", "women 3m springboard",
             "F10OF", "women 10m platform",
@@ -102,6 +103,15 @@ public final class FetchData {
     }
 
     public static ContestData parse(byte[] xml, byte[] pdf, String capturedAt) throws IOException {
+        XmlResults results = readResults(xml);
+        List<ContestData.Player> roster = mergeRoster(results.playersById(), readEntryList(pdf));
+        ContestData snapshot = new ContestData(SOURCE + " ; " + ENTRY_SOURCE,
+                capturedAt, roster, results.finalsByEvent());
+        DataLoader.validate(snapshot);
+        return snapshot;
+    }
+
+    private static Element readResultsRoot(byte[] xml) throws IOException {
         final Document document;
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -121,42 +131,65 @@ public final class FetchData {
                 || !"2026-05-01".equals(text(root, "startdate"))) {
             throw new IOException("XML 不是 2026 北京跳水世界杯超级总决赛");
         }
-
-        Map<String, ContestData.Player> players = new LinkedHashMap<>();
-        Map<String, List<ContestData.Result>> events = new LinkedHashMap<>();
-        for (Element event : children(root, "event")) {
-            String key = EVENT_CODES.get(event.getAttribute("name"));
-            Element divers = child(event, "divers");
-            if (divers == null) continue;
-            List<ContestData.Result> results = new ArrayList<>();
-            for (Element diver : children(divers, "diver")) {
-                addPlayer(players, diver, "1");
-                if (!text(diver, "id2").isBlank()) addPlayer(players, diver, "2");
-                if (key != null && !text(diver, "rank").isBlank()) {
-                    String name = fullName(diver, "1");
-                    if (!text(diver, "id2").isBlank()) name += " / " + fullName(diver, "2");
-                    List<String> scores = new ArrayList<>();
-                    Element dives = child(diver, "results");
-                    if (dives == null) throw new IOException("缺少逐跳成绩: " + name);
-                    for (Element dive : children(dives, "dive")) scores.add(text(dive, "points"));
-                    try {
-                        results.add(new ContestData.Result(name,
-                                Integer.parseInt(text(diver, "rank")), scores, text(diver, "score")));
-                    } catch (NumberFormatException exception) {
-                        throw new IOException("排名无效: " + name, exception);
-                    }
-                }
-            }
-            if (key != null) events.put(key, results);
-        }
-        addEntryList(players, pdf);
-        ContestData data = new ContestData(SOURCE + " ; " + ENTRY_SOURCE,
-                capturedAt, new ArrayList<>(players.values()), events);
-        DataLoader.validate(data);
-        return data;
+        return root;
     }
 
-    private static void addEntryList(Map<String, ContestData.Player> players, byte[] pdf) throws IOException {
+    private static XmlResults readResults(byte[] xml) throws IOException {
+        Element root = readResultsRoot(xml);
+        Map<String, ContestData.Player> playersById = new LinkedHashMap<>();
+        Map<String, List<ContestData.Result>> finalsByEvent = new LinkedHashMap<>();
+        for (Element event : children(root, "event")) {
+            String finalEventName = EVENT_CODES.get(event.getAttribute("name"));
+            Element divers = child(event, "divers");
+            if (divers == null) {
+                continue;
+            }
+
+            // Earlier rounds still contribute athletes to the roster.
+            List<ContestData.Result> finalResults = new ArrayList<>();
+            for (Element diver : children(divers, "diver")) {
+                boolean hasPartner = !text(diver, "id2").isBlank();
+                addPlayer(playersById, diver, "1");
+                if (hasPartner) {
+                    addPlayer(playersById, diver, "2");
+                }
+                String rank = text(diver, "rank");
+                if (finalEventName != null && !rank.isBlank()) {
+                    finalResults.add(readFinalResult(diver, rank, hasPartner));
+                }
+            }
+            if (finalEventName != null) {
+                finalsByEvent.put(finalEventName, finalResults);
+            }
+        }
+        return new XmlResults(playersById, finalsByEvent);
+    }
+
+    private static ContestData.Result readFinalResult(Element diver, String rank, boolean hasPartner)
+            throws IOException {
+        String name = fullName(diver, "1");
+        if (hasPartner) {
+            name += " / " + fullName(diver, "2");
+        }
+        Element dives = child(diver, "results");
+        if (dives == null) {
+            throw new IOException("缺少逐跳成绩: " + name);
+        }
+        List<String> scores = new ArrayList<>();
+        for (Element dive : children(dives, "dive")) {
+            scores.add(text(dive, "points"));
+        }
+        try {
+            return new ContestData.Result(name, Integer.parseInt(rank), scores, text(diver, "score"));
+        } catch (NumberFormatException exception) {
+            throw new IOException("排名无效: " + name, exception);
+        }
+    }
+
+    private record XmlResults(Map<String, ContestData.Player> playersById,
+                              Map<String, List<ContestData.Result>> finalsByEvent) {}
+
+    private static List<ContestData.Player> readEntryList(byte[] pdf) throws IOException {
         String content;
         try (PDDocument document = Loader.loadPDF(pdf)) {
             content = new PDFTextStripper().getText(document);
@@ -164,34 +197,72 @@ public final class FetchData {
         if (!content.contains("Entry List by Name") || !content.contains("Super Final 2026")) {
             throw new IOException("PDF 不是本届官方报名名单");
         }
+
+        List<ContestData.Player> entries = parseEntryLines(content);
+        if (entries.size() != EXPECTED_PLAYER_COUNT) {
+            throw new IOException("报名名单应有 " + EXPECTED_PLAYER_COUNT
+                    + " 人，实际读取 " + entries.size() + " 人；请检查 PDF 格式");
+        }
+        return entries;
+    }
+
+    private static List<ContestData.Player> mergeRoster(
+            Map<String, ContestData.Player> resultsById, List<ContestData.Player> entries) throws IOException {
+        Map<String, ContestData.Player> resultsByName = indexByName(resultsById.values(), "成绩 XML");
+        Map<String, ContestData.Player> entriesByName = indexByName(entries, "报名 PDF");
+
+        // Use XML display names for athletes also listed in the results.
+        List<ContestData.Player> roster = new ArrayList<>(resultsById.values());
+        for (ContestData.Player player : resultsById.values()) {
+            if (!entriesByName.containsKey(normalizeName(player.fullName()))) {
+                throw new IOException("成绩 XML 的选手未出现在报名名单: " + player.fullName());
+            }
+        }
+        for (ContestData.Player entry : entries) {
+            ContestData.Player resultPlayer = resultsByName.get(normalizeName(entry.fullName()));
+            if (resultPlayer == null) {
+                roster.add(entry);
+            } else if (!resultPlayer.gender().equals(entry.gender())
+                    || !resultPlayer.country().equals(entry.country())) {
+                throw new IOException("报名名单与成绩 XML 的选手信息冲突: " + entry.fullName());
+            }
+        }
+        return roster;
+    }
+
+    private static Map<String, ContestData.Player> indexByName(
+            Iterable<ContestData.Player> players, String source) throws IOException {
         Map<String, ContestData.Player> byName = new LinkedHashMap<>();
-        for (ContestData.Player player : players.values()) byName.put(normalize(player.fullName()), player);
-        int rosterCount = 0;
+        for (ContestData.Player player : players) {
+            String key = normalizeName(player.fullName());
+            if (key.isEmpty() || byName.putIfAbsent(key, player) != null) {
+                throw new IOException(source + " 中有无法唯一匹配的姓名: " + player.fullName());
+            }
+        }
+        return byName;
+    }
+
+    /** Converts PDFBox's compact text lines into roster records. */
+    static List<ContestData.Player> parseEntryLines(String content) throws IOException {
+        List<ContestData.Player> entries = new ArrayList<>();
         for (String line : content.split("\\R")) {
             Matcher match = ENTRY_LINE.matcher(line.strip());
             if (!match.matches()) continue;
-            rosterCount++;
-            String country = COUNTRIES.get(match.group(1));
-            if (country == null) throw new IOException("报名名单有未知国家代码: " + match.group(1));
-            String name = match.group(2).trim();
-            String gender = match.group(3).equals("F") ? "Female" : "Male";
-            ContestData.Player existing = byName.get(normalize(name));
-            if (existing == null) {
-                String surname = name.split(" ", 2)[0].toUpperCase(Locale.ROOT);
-                ContestData.Player player = new ContestData.Player(name, surname, gender, country);
-                byName.put(normalize(name), player);
-                players.put("pdf:" + name, player);
-            } else if (!existing.gender().equals(gender) || !existing.country().equals(country)) {
-                throw new IOException("报名名单与成绩 XML 的选手信息冲突: " + name);
-            }
+            String countryCode = match.group("country");
+            String country = COUNTRIES.get(countryCode);
+            if (country == null) throw new IOException("报名名单有未知国家代码: " + countryCode);
+
+            String pdfName = match.group("name").trim();
+            String[] nameParts = pdfName.split(" ", 2);
+            String lastName = nameParts[0].toUpperCase(Locale.ROOT);
+            String fullName = nameParts.length == 1 ? lastName : lastName + " " + nameParts[1];
+            String gender = match.group("gender").equals("F") ? "Female" : "Male";
+            entries.add(new ContestData.Player(fullName, lastName, gender, country));
         }
-        if (rosterCount != 89 || players.size() != rosterCount) {
-            throw new IOException("报名名单应有 89 人，实际读取 " + rosterCount
-                    + " 行，合并后 " + players.size() + " 人；请检查 PDF 格式");
-        }
+        return entries;
     }
 
-    private static String normalize(String name) {
+    private static String normalizeName(String name) {
         return Normalizer.normalize(name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replaceAll("[^A-Za-z]", "")
                 .toLowerCase(Locale.ROOT);

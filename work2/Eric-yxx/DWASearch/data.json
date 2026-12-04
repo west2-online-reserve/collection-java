@@ -1,6 +1,6 @@
 {
-  "source" : "https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFFC0.xml",
-  "capturedAt" : "2026-09-21T07:12:40.060881400Z",
+  "source" : "https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFFC0.xml ; https://www.omegatiming.com/File/00011A0102FFFFFFFFFFFFFFFFFFFF02.pdf",
+  "capturedAt" : "2026-12-04T10:53:58.824135Z",
   "players" : [ {
     "fullName" : "TERNOVOI Ruslan",
     "lastName" : "TERNOVOI",
@@ -421,6 +421,31 @@
     "lastName" : "CUEVA LOBATO",
     "gender" : "Female",
     "country" : "Mexico"
+  }, {
+    "fullName" : "LIN Shan",
+    "lastName" : "LIN",
+    "gender" : "Female",
+    "country" : "China"
+  }, {
+    "fullName" : "LIU Chengzan",
+    "lastName" : "LIU",
+    "gender" : "Male",
+    "country" : "China"
+  }, {
+    "fullName" : "MCAFEE Sophia",
+    "lastName" : "MCAFEE",
+    "gender" : "Female",
+    "country" : "United States"
+  }, {
+    "fullName" : "PIZZINI Elisa",
+    "lastName" : "PIZZINI",
+    "gender" : "Female",
+    "country" : "Italy"
+  }, {
+    "fullName" : "TYLER Carson",
+    "lastName" : "TYLER",
+    "gender" : "Male",
+    "country" : "United States"
   } ],
   "events" : {
     "men 10m platform" : [ {

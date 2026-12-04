@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +84,18 @@ class QueryEngineTest {
         } finally {
             Files.deleteIfExists(path);
         }
+    }
+
+    @Test
+    void reportsEventAndPlayerWhenADiveScoreIsMissing() {
+        String eventName = "women 3m springboard";
+        Map<String, List<ContestData.Result>> events = new LinkedHashMap<>(sample().events());
+        events.put(eventName, List.of(new ContestData.Result(
+                "COLE Ellie", 1, Arrays.asList("73.50", null), "73.50")));
+        ContestData invalid = new ContestData("source", "time", sample().players(), events);
+
+        IOException failure = assertThrows(IOException.class, () -> DataLoader.validate(invalid));
+        assertTrue(failure.getMessage().contains(eventName + " / COLE Ellie"));
     }
 
     @Test

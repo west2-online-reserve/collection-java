@@ -26,8 +26,13 @@ public final class DataLoader {
                 || data.players() == null || data.players().isEmpty() || data.events() == null) {
             throw new IOException("赛事 JSON 缺少来源、抓取时间、选手或项目");
         }
+        validatePlayers(data.players());
+        validateEvents(data.events());
+    }
+
+    private static void validatePlayers(List<ContestData.Player> players) throws IOException {
         Set<String> names = new HashSet<>();
-        for (ContestData.Player player : data.players()) {
+        for (ContestData.Player player : players) {
             if (player == null || blank(player.fullName()) || blank(player.lastName())
                     || blank(player.gender()) || blank(player.country())) {
                 throw new IOException("赛事 JSON 中有不完整的选手记录");
@@ -36,37 +41,58 @@ public final class DataLoader {
                 throw new IOException("赛事 JSON 中有重复选手: " + player.fullName());
             }
         }
-        if (!data.events().keySet().equals(QueryEngine.EVENT_NAMES)) {
+    }
+
+    private static void validateEvents(Map<String, List<ContestData.Result>> events) throws IOException {
+        if (!events.keySet().equals(QueryEngine.EVENT_NAMES)) {
             throw new IOException("赛事 JSON 必须恰好包含八个指定决赛项目");
         }
-        for (Map.Entry<String, List<ContestData.Result>> event : data.events().entrySet()) {
-            if (event.getValue() == null || event.getValue().isEmpty()) {
-                throw new IOException("赛事 JSON 中缺少决赛成绩: " + event.getKey());
-            }
-            Set<Integer> ranks = new HashSet<>();
-            for (ContestData.Result result : event.getValue()) {
-                if (result == null || blank(result.fullName()) || result.rank() <= 0
-                        || !ranks.add(result.rank()) || result.scores() == null
-                        || result.scores().isEmpty() || blank(result.total())) {
-                    throw new IOException("赛事 JSON 中有不完整或重复排名: " + event.getKey());
-                }
-                try {
-                    BigDecimal sum = BigDecimal.ZERO;
-                    for (String score : result.scores()) {
-                        BigDecimal part = new BigDecimal(score);
-                        if (part.signum() < 0 || part.scale() > 2) throw new NumberFormatException(score);
-                        sum = sum.add(part);
-                    }
-                    BigDecimal total = new BigDecimal(result.total());
-                    if (total.signum() < 0 || total.scale() > 2 || sum.compareTo(total) != 0) {
-                        throw new NumberFormatException("总分与逐跳得分不一致");
-                    }
-                } catch (NumberFormatException exception) {
-                    throw new IOException("赛事 JSON 分数无效: " + event.getKey()
-                            + " / " + result.fullName(), exception);
-                }
-            }
+        for (var event : events.entrySet()) {
+            validateEventResults(event.getKey(), event.getValue());
         }
+    }
+
+    private static void validateEventResults(String eventName, List<ContestData.Result> results) throws IOException {
+        if (results == null || results.isEmpty()) {
+            throw new IOException("赛事 JSON 中缺少决赛成绩: " + eventName);
+        }
+        Set<Integer> ranks = new HashSet<>();
+        for (ContestData.Result result : results) {
+            if (result == null || blank(result.fullName()) || result.rank() <= 0
+                    || result.scores() == null || result.scores().isEmpty() || blank(result.total())) {
+                throw new IOException("赛事 JSON 中有不完整的成绩: " + eventName);
+            }
+            if (!ranks.add(result.rank())) {
+                throw new IOException("赛事 JSON 中有重复排名: " + eventName + " / " + result.rank());
+            }
+            validateScores(eventName, result);
+        }
+    }
+
+    private static void validateScores(String eventName, ContestData.Result result) throws IOException {
+        String context = eventName + " / " + result.fullName();
+        try {
+            BigDecimal sum = BigDecimal.ZERO;
+            for (String score : result.scores()) {
+                sum = sum.add(parseScore(score));
+            }
+            if (sum.compareTo(parseScore(result.total())) != 0) {
+                throw new IOException("总分与逐跳得分不一致: " + context);
+            }
+        } catch (NumberFormatException exception) {
+            throw new IOException("赛事 JSON 分数无效: " + context, exception);
+        }
+    }
+
+    private static BigDecimal parseScore(String value) {
+        if (blank(value)) {
+            throw new NumberFormatException("分数缺失");
+        }
+        BigDecimal score = new BigDecimal(value);
+        if (score.signum() < 0 || score.scale() > 2) {
+            throw new NumberFormatException("分数必须非负，且最多两位小数: " + value);
+        }
+        return score;
     }
 
     private static boolean blank(String value) {
