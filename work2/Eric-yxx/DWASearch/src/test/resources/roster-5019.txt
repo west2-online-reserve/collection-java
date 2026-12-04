@@ -1,0 +1,92 @@
+# World Aquatics competition 5019, verified 2026-12-04 against OMEGA.
+# Columns: full name | gender | country as displayed by DWASearch.
+# OMEGA display spelling is retained where it differs from the API.
+AGUNDEZ GARCIA Gabriela|Female|Mexico
+BAI Yuming|Male|China
+BAILO Kseniia|Female|Ukraine
+BERLIN REYES Kevin|Male|Mexico
+BOCHEK Kseniia|Female|Ukraine
+BOLIUKH Kirill|Male|Ukraine
+BOUYER Jules|Male|France
+CARVAJAL Ana|Female|Spain
+CELAYA HERNANDEZ Juan Manuel|Male|Mexico
+CHEN Jia|Female|China
+CHEN Yiwen|Female|China
+CHEN Yuxi|Female|China
+COLE Ellie|Female|Australia
+CONTE Simone|Male|Italy
+CUEVA LOBATO Lia Yatzil|Female|Mexico
+CUEVA LOBATO Mia Zazil|Female|Mexico
+CUEVA LOBATO Suri Zoe|Female|Mexico
+CULLEN Matt|Male|Canada
+CUTMORE Ben|Male|Great Britain
+ERLAM Margo|Female|Canada
+ESTUDILLO TORRES Alejandra|Female|Mexico
+FUNG Katelyn|Female|Canada
+GARCIA SIXTOS Maria Fernanda|Female|Mexico
+GIOVANNINI Riccardo|Male|Italy
+HARDING Anthony|Male|Great Britain
+HARPER Yasmin|Female|Great Britain
+HASLAM Ross|Male|Great Britain
+HEIMBERG Michelle|Female|Switzerland
+HRYTSENKO Mark|Male|Ukraine
+IKUMA Senri|Male|Japan
+JASMIN Amélie-Laura|Female|Canada
+JIANG Linjing|Female|China
+JO Jin Mi|Female|North Korea
+JODOIN DI MARIA Sarah|Female|Italy
+KANETO Rin|Female|Japan
+KARNAFEL Diana|Female|Ukraine
+KAZANTSEVA Viktoriia|Female|Russia
+KEENEY Maddison|Female|Australia
+KIM Mi Rae|Female|North Korea
+KLIUEVA Uliana|Female|Russia
+KNIGHT Kyndal|Female|United States
+KOLOI Alysha|Female|Australia
+KONANYKHINA Anna|Female|Russia
+KUZINA Elizaveta|Female|Russia
+KWONG Anna|Female|United States
+LAUGHER Jack|Male|Great Britain
+LIAN Junjie|Male|China
+LIN Shan|Female|China
+LIU Chengzan|Male|China
+LU Wei|Female|China
+MARSAGLIA Lorenzo|Male|Italy
+MASSENBERG Lou Noel Guy|Male|Germany
+MCAFEE Sophia|Female|United States
+MCCABE Euan|Male|Great Britain
+MERCIECA Jonah|Male|Australia
+MEW JENSEN Scarlett|Female|Great Britain
+MILLER Kate|Female|Canada
+NIDAY Ellireese|Female|United States
+OLIFERCHYK Stanislav|Male|Ukraine
+OLVERA IBARRA Osmar|Male|Mexico
+PALKHIVALA Sonya|Female|Canada
+PAUL Carson|Male|Canada
+PFEIF Pauline Alexandra|Female|Germany
+PIZZINI Elisa|Female|Italy
+PUCKERIDGE Milly|Female|Australia
+ROUSSEAU Cassiel|Male|Australia
+RYAN Jack|Male|United States
+SCHAUER Jonathan Gisbert|Male|Germany
+SEREDA Oleksii|Male|Ukraine
+SHLEIKHER Nikita|Male|Russia
+SUYAMA Haruki|Male|Japan
+TERNOVOI Ruslan|Male|Russia
+TESSIER Benjamin|Male|Canada
+TOCCI Giovanni|Male|Italy
+TRIFONOVA Nadezhda|Female|Russia
+TYLER Carson|Male|United States
+URIBE BERMUDEZ Luis Felipe|Male|Colombia
+VALLÉE Mia|Female|Canada
+VAZQUEZ MONTAÑO Aranza|Female|Mexico
+VERZYL Sophie|Female|United States
+VYSTAVKINA Sofiia|Female|Ukraine
+WANG Zongyuan|Male|China
+WASSEN Elena|Female|Germany
+WILLARS VALDEZ Randal|Male|Mexico
+YANG Zhihao|Male|China
+ZAPATA CORREA Daniela|Female|Colombia
+ZHAO Renjie|Male|China
+ZHENG Jiuyuan|Male|China
+ZSOMBOR-MURRAY Nathan|Male|Canada
